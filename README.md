@@ -1,85 +1,5 @@
 # Retail Customer Value Prediction
 
-
-An end-to-end Machine Learning project built using **Snowflake** and the **Online Retail Dataset**.  
-The project classifies customers into **Regular Value** and **High Value** customers using a Random Forest Classifier.
-
-## 📌 Project Overview
-
-This project demonstrates a complete ML workflow in Snowflake:
-
-- Data loading and preprocessing
-- Exploratory data analysis
-- Feature engineering
-- Customer-level dataset creation
-- Machine Learning model training
-- Model evaluation
-- Customer value prediction
-- Interactive Streamlit application deployment
-
-## 📊 Dataset
-
-**Dataset:** Online Retail Dataset  
-**Source:** UCI Machine Learning Repository
-
-Dataset Link:  
-https://www.archive.ics.uci.edu/dataset/352/online%2Bretail
-
-The dataset contains transactional data from an online retail store, including invoices, products, quantities, prices, customers, and countries.
-
-## 🤖 Machine Learning
-
-**Problem Type:** Classification
-
-**Model Used:** Random Forest Classifier
-
-The model classifies customers into:
-
-- `0` → Regular Value
-- `1` → High Value
-
-### Model Performance
-
-**Accuracy: 92.17%**
-
-The model was evaluated using a train-test split and confusion matrix.
-
-### Important Features
-
-The main features used for prediction include:
-
-- Recency
-- Total Orders
-- Total Quantity
-- Total Revenue
-- Average Unit Price
-
-## ❄️ Snowflake Workflow
-
-The project was implemented using Snowflake for data storage, processing, analysis, and application deployment.
-
-### Workflow
-
-```text
-Online Retail Dataset
-        ↓
-Snowflake Stage
-        ↓
-Raw Data Table
-        ↓
-Data Cleaning & Transformation
-        ↓
-Customer-Level Feature Engineering
-        ↓
-Random Forest Classification
-        ↓
-Customer Value Predictions
-        ↓
-Snowflake Streamlit App
-
-
-# Retail Customer Value Prediction
-
 <p align="center">
   <a href="https://retail-customer-value-prediction-syzdlhzlpu68vltwm8usf2.streamlit.app/">
     <img src="https://img.shields.io/badge/Live%20Demo-Open%20Application-brightgreen?style=for-the-badge&logo=streamlit" alt="Live Demo"/>
@@ -88,6 +8,236 @@ Snowflake Streamlit App
 
 **Live Application:** https://retail-customer-value-prediction-syzdlhzlpu68vltwm8usf2.streamlit.app/
 
-An end-to-end Machine Learning project built using Python, Streamlit, Random Forest, and the Online Retail Dataset.
+An end-to-end Machine Learning project that identifies high-value customers from historical online retail transactions. The project uses Snowflake for data storage, SQL-based data processing and analysis, and Python with a Random Forest Classifier for customer value prediction. An interactive Streamlit dashboard allows users to explore customer segments and individual predictions.
 
-The project classifies customers into **Regular Value** and **High Value** customers using a Random Forest Classifier.
+## 📌 Project Overview
+
+The main objective of this project is to analyse customer purchasing behaviour and classify customers into two categories:
+
+- **Regular Value Customers**
+- **High Value Customers**
+
+The project covers the major stages of a machine learning workflow, from raw data preparation to model development, evaluation, prediction and interactive application deployment.
+
+### Key Activities
+
+- Data loading and preprocessing
+- Exploratory Data Analysis (EDA)
+- SQL-based data cleaning and transformation
+- Feature engineering at customer level
+- Customer segmentation
+- Random Forest model training
+- Model evaluation using accuracy and confusion matrix
+- Customer value prediction
+- Interactive Streamlit dashboard development
+- Application deployment using Streamlit Community Cloud
+
+## 📊 Dataset
+
+**Dataset:** Online Retail Dataset  
+**Source:** UCI Machine Learning Repository
+
+**Dataset Link:** https://archive.ics.uci.edu/dataset/352/online%2Bretail
+
+The dataset contains historical transactions from a UK-based online retail store. It includes information such as invoice numbers, product details, quantities, invoice dates, unit prices, customer IDs and countries.
+
+The original dataset contains 541,909 transaction records and 8 columns.
+
+## 🛠️ Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Snowflake | Cloud data storage and processing |
+| SQL | Data cleaning, transformation and analysis |
+| Python | Data processing and model development |
+| Pandas | Data manipulation and analysis |
+| NumPy | Numerical operations |
+| Scikit-learn | Machine Learning and model evaluation |
+| Random Forest | Customer classification |
+| Streamlit | Interactive web application |
+| Git and GitHub | Source code management |
+| Streamlit Community Cloud | Application deployment |
+
+## ❄️ Snowflake Workflow
+
+Snowflake was used as the cloud data platform for storing and processing the Online Retail transaction data.
+
+### Data Processing Steps
+
+1. Created a Snowflake database and schema.
+2. Created a CSV file format and internal stage.
+3. Uploaded the retail dataset into the Snowflake stage.
+4. Loaded the raw transaction data into a Snowflake table.
+5. Cleaned the data by handling missing values and converting data types.
+6. Removed cancelled transactions and invalid sales records.
+7. Created cleaned sales and analysis tables.
+8. Performed SQL-based business analysis.
+9. Generated customer-level features for Machine Learning.
+
+### Workflow
+
+```text
+Online Retail Dataset
+        ↓
+Snowflake Internal Stage
+        ↓
+Raw Data Table
+        ↓
+Data Cleaning & Transformation
+        ↓
+Exploratory Data Analysis
+        ↓
+Customer-Level Feature Engineering
+        ↓
+Random Forest Classification
+        ↓
+Customer Value Predictions
+        ↓
+Interactive Streamlit Dashboard
+```
+
+## 🔍 Exploratory Data Analysis
+
+SQL queries were used to analyse retail transaction patterns and customer purchasing behaviour.
+
+The analysis included:
+
+- Total sales and revenue analysis
+- Monthly revenue trends
+- Top-selling products
+- Country-wise sales analysis
+- Customer purchase frequency
+- Average order value
+- Top customers based on revenue
+- Customer purchasing patterns
+
+## ⚙️ Feature Engineering
+
+Transaction-level data was aggregated into a customer-level dataset.
+
+The following features were generated:
+
+| Feature | Description |
+|---|---|
+| Recency | Number of days since the customer's last purchase |
+| Total Orders | Total number of unique invoices |
+| Total Quantity | Total quantity of products purchased |
+| Total Revenue | Total revenue generated by the customer |
+| Average Unit Price | Average price per purchased unit |
+
+A revenue-based threshold was used to create the target variable for customer classification.
+
+## 🤖 Machine Learning Model
+
+**Problem Type:** Binary Classification
+
+**Model Used:** Random Forest Classifier
+
+The model predicts whether a customer belongs to the Regular Value or High Value category.
+
+### Target Classes
+
+- `0` → Regular Value
+- `1` → High Value
+
+### Model Training
+
+The dataset was divided into training and testing sets using an 80:20 split.
+
+The Random Forest Classifier was trained using customer-level purchasing features.
+
+### Model Performance
+
+**Accuracy: 93.17%**
+
+The model was evaluated using:
+
+- Train-test split
+- Accuracy Score
+- Confusion Matrix
+
+*Note: The displayed accuracy is from the currently deployed application. The original Snowflake model evaluation reported 92.17%.*
+
+## 📈 Streamlit Application
+
+An interactive dashboard was developed using Streamlit to display the customer classification results.
+
+### Dashboard Features
+
+- Total customer count
+- High-value customer count
+- Regular-value customer count
+- Model accuracy
+- Customer value distribution chart
+- High-value probability distribution
+- Individual customer search and prediction
+- Customer prediction results table
+
+### Live Application
+
+**[Open Retail Customer Value Prediction Dashboard](https://retail-customer-value-prediction-syzdlhzlpu68vltwm8usf2.streamlit.app/)**
+
+The application is deployed using Streamlit Community Cloud and loads the compressed retail dataset from the GitHub repository.
+
+## 📂 Project Files
+
+```text
+Retail-Customer-Value-Prediction/
+│
+├── 01_Snowflake_Basics.sql
+├── 02_SQL_Queries.sql
+├── 03_Retail_Project_Setup.sql
+├── 04_Retail_ML.ipynb
+├── README.md
+├── Retail_Customer_Value_App.py
+├── online_retail_random_forest.pkl
+└── Online_Retail.csv.gz
+```
+
+## 🚀 How to Run the Application Locally
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Naimisha23/Retail-Customer-Value-Prediction.git
+```
+
+### 2. Navigate to the project folder
+
+```bash
+cd Retail-Customer-Value-Prediction
+```
+
+### 3. Install the required libraries
+
+```bash
+pip install streamlit pandas numpy scikit-learn
+```
+
+### 4. Run the Streamlit application
+
+```bash
+streamlit run Retail_Customer_Value_App.py
+```
+
+Make sure the `Online_Retail.csv.gz` dataset is available in the project directory.
+
+## 🎯 Project Outcome
+
+This project demonstrates how historical retail transaction data can be processed and used to identify high-value customers through Machine Learning.
+
+It combines SQL-based data processing, customer-level feature engineering, Random Forest classification and an interactive dashboard to make customer predictions easier to explore and understand.
+
+## 👩‍💻 Author
+
+**Naimisha Nandisa**
+
+B.Tech – Computer Science and Engineering (Artificial Intelligence and Machine Learning)
+
+GitHub: https://github.com/Naimisha23
+
+---
+
+**Project Repository:** https://github.com/Naimisha23/Retail-Customer-Value-Prediction
+
+**Live Demo:** https://retail-customer-value-prediction-syzdlhzlpu68vltwm8usf2.streamlit.app/
