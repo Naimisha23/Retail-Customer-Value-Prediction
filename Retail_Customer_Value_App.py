@@ -1,10 +1,12 @@
 
 import streamlit as st
 import pandas as pd
-import numpy as np
+from pathlib import Path
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score
+
+# ---------------- PAGE CONFIG ----------------
 
 st.set_page_config(
     page_title="Retail Customer Value Prediction",
@@ -20,17 +22,34 @@ st.write(
     "using historical Online Retail transaction data."
 )
 
-DATA_FILE = "Online_Retail.csv.gz"
+# Dataset must be in the same GitHub repository folder
+DATA_FILE = Path(__file__).parent / "Online_Retail.csv.gz"
 
 
-@st.cache_data
+# ---------------- LOAD DATASET ----------------
+
+@st.cache_data(show_spinner=False)
 def load_and_process_data():
 
+    if not DATA_FILE.exists():
+        raise FileNotFoundError(
+            f"Dataset not found: {DATA_FILE.name}. "
+            "Upload Online_Retail.csv.gz to your GitHub repository."
+        )
+
+    if DATA_FILE.stat().st_size == 0:
+        raise ValueError("Dataset file is empty.")
+
+    # Read actual GZIP-compressed CSV
     df = pd.read_csv(
-    "Online_Retail.csv.gz",
-    compression="gzip",
-    encoding="utf-8"
-)
+        DATA_FILE,
+        compression="gzip",
+        encoding="ISO-8859-1",
+        low_memory=False
+    )
+
+    if df.empty:
+        raise ValueError("Dataset contains no records.")
 
     df.columns = df.columns.str.strip().str.upper()
 
@@ -49,6 +68,7 @@ def load_and_process_data():
             f"Missing required columns: {missing}"
         )
 
+    # Convert data types
     df["QUANTITY"] = pd.to_numeric(
         df["QUANTITY"], errors="coerce"
     )
@@ -57,35 +77,44 @@ def load_and_process_data():
         df["UNITPRICE"], errors="coerce"
     )
 
-    df["INVOICEDATE"] = pd.to_datetime(
-        df["INVOICEDATE"], errors="coerce", dayfirst=True
-    )
-
     df["CUSTOMERID"] = pd.to_numeric(
         df["CUSTOMERID"], errors="coerce"
     )
 
+    df["INVOICEDATE"] = pd.to_datetime(
+        df["INVOICEDATE"],
+        errors="coerce",
+        dayfirst=True
+    )
+
+    # Remove invalid records
     df = df.dropna(
         subset=[
             "INVOICENO",
             "QUANTITY",
-            "INVOICEDATE",
             "UNITPRICE",
+            "INVOICEDATE",
             "CUSTOMERID"
         ]
-    )
+    ).copy()
 
+    # Remove cancelled and invalid transactions
     df = df[
         (~df["INVOICENO"].astype(str).str.startswith("C"))
         & (df["QUANTITY"] > 0)
         & (df["QUANTITY"] <= 10000)
         & (df["UNITPRICE"] > 0)
-    ]
+    ].copy()
 
+    if df.empty:
+        raise ValueError("No valid sales records found.")
+
+    # Calculate transaction revenue
     df["TOTAL_AMOUNT"] = (
         df["QUANTITY"] * df["UNITPRICE"]
     )
 
+    # Customer-level aggregation
     reference_date = df["INVOICEDATE"].max()
 
     customers = df.groupby("CUSTOMERID").agg(
@@ -96,22 +125,31 @@ def load_and_process_data():
         AVG_UNIT_PRICE=("UNITPRICE", "mean")
     ).reset_index()
 
+    # Recency calculation
     customers["RECENCY"] = (
         reference_date - customers["LAST_PURCHASE_DATE"]
     ).dt.days
 
+    # Customer value classification
     revenue_threshold = customers["TOTAL_REVENUE"].median()
 
     customers["ACTUAL_CLASS"] = (
         customers["TOTAL_REVENUE"] > revenue_threshold
     ).astype(int)
 
+    if customers["ACTUAL_CLASS"].nunique() < 2:
+        raise ValueError(
+            "Dataset does not contain two customer classes."
+        )
+
     return customers, revenue_threshold
 
 
+# ---------------- MAIN APPLICATION ----------------
+
 try:
 
-    with st.spinner("Loading dataset and processing customer data..."):
+    with st.spinner("Loading and processing dataset..."):
         customers, revenue_threshold = load_and_process_data()
 
     features = [
@@ -124,6 +162,7 @@ try:
     X = customers[features]
     y = customers["ACTUAL_CLASS"]
 
+    # Split dataset
     X_train, X_test, y_train, y_test = train_test_split(
         X,
         y,
@@ -132,18 +171,21 @@ try:
         stratify=y
     )
 
+    # Train Random Forest
     model = RandomForestClassifier(
         n_estimators=100,
-        random_state=42
+        random_state=42,
+        n_jobs=-1
     )
 
     with st.spinner("Training Random Forest model..."):
         model.fit(X_train, y_train)
 
+    # Model evaluation
     y_pred = model.predict(X_test)
-
     accuracy = accuracy_score(y_test, y_pred)
 
+    # Predict all customers
     customers["PREDICTED_CLASS"] = model.predict(X)
 
     customers["HIGH_VALUE_PROBABILITY"] = (
@@ -164,11 +206,11 @@ try:
         })
     )
 
-    st.success("Dataset processed and model trained successfully!")
+    st.success("Dataset loaded and model trained successfully!")
 
-    # Model information
+    # ---------------- MODEL INFORMATION ----------------
 
-    st.markdown("### 📊 Model Information")
+    st.markdown("## 📊 Model Information")
 
     col1, col2, col3, col4 = st.columns(4)
 
@@ -180,25 +222,18 @@ try:
         customers["PREDICTED_LABEL"] == "REGULAR_VALUE"
     ).sum()
 
-    with col1:
-        st.metric("Total Customers", len(customers))
-
-    with col2:
-        st.metric("High Value Customers", high_value)
-
-    with col3:
-        st.metric("Regular Value Customers", regular_value)
-
-    with col4:
-        st.metric("Model Accuracy", f"{accuracy:.2%}")
+    col1.metric("Total Customers", len(customers))
+    col2.metric("High Value Customers", high_value)
+    col3.metric("Regular Value Customers", regular_value)
+    col4.metric("Model Accuracy", f"{accuracy:.2%}")
 
     st.caption(
         f"Revenue threshold: {revenue_threshold:,.2f}"
     )
 
-    # Customer distribution
+    # ---------------- DISTRIBUTION ----------------
 
-    st.markdown("### 👥 Customer Value Distribution")
+    st.markdown("## 👥 Customer Value Distribution")
 
     distribution = (
         customers["PREDICTED_LABEL"]
@@ -211,9 +246,9 @@ try:
         distribution.set_index("Customer Type")
     )
 
-    # Probability distribution
+    # ---------------- PROBABILITY ----------------
 
-    st.markdown("### 📈 High Value Customer Probability")
+    st.markdown("## 📈 High Value Customer Probability")
 
     st.line_chart(
         customers["HIGH_VALUE_PROBABILITY"]
@@ -221,12 +256,12 @@ try:
         .reset_index(drop=True)
     )
 
-    # Customer search
+    # ---------------- CUSTOMER SEARCH ----------------
 
-    st.markdown("### 🔎 Customer Prediction")
+    st.markdown("## 🔎 Customer Prediction")
 
     customer_ids = sorted(
-        customers["CUSTOMERID"].astype(int).unique()
+        customers["CUSTOMERID"].astype(int).unique().tolist()
     )
 
     customer_id = st.selectbox(
@@ -244,27 +279,18 @@ try:
 
         c1, c2, c3 = st.columns(3)
 
-        with c1:
-            st.metric(
-                "Prediction",
-                row["PREDICTED_LABEL"]
-            )
+        c1.metric("Prediction", row["PREDICTED_LABEL"])
 
-        with c2:
-            st.metric(
-                "High Value Probability",
-                f"{row['HIGH_VALUE_PROBABILITY']:.2%}"
-            )
+        c2.metric(
+            "High Value Probability",
+            f"{row['HIGH_VALUE_PROBABILITY']:.2%}"
+        )
 
-        with c3:
-            st.metric(
-                "Actual Class",
-                row["ACTUAL_LABEL"]
-            )
+        c3.metric("Actual Class", row["ACTUAL_LABEL"])
 
-    # Prediction results
+    # ---------------- RESULTS TABLE ----------------
 
-    st.markdown("### 📋 Prediction Results")
+    st.markdown("## 📋 Prediction Results")
 
     results = customers[
         [
@@ -280,8 +306,7 @@ try:
 
     results = results.rename(columns={
         "CUSTOMERID": "CUSTOMER_ID",
-        "ACTUAL_LABEL": "ACTUAL_CLASS",
-        "PREDICTED_LABEL": "PREDICTED_LABEL"
+        "ACTUAL_LABEL": "ACTUAL_CLASS"
     })
 
     st.dataframe(
@@ -290,9 +315,19 @@ try:
         height=400
     )
 
-    # Project summary
+    # Download predictions
+    csv = results.to_csv(index=False).encode("utf-8")
 
-    st.markdown("### 📝 Project Summary")
+    st.download_button(
+        "📥 Download Prediction Results",
+        data=csv,
+        file_name="Customer_Predictions.csv",
+        mime="text/csv"
+    )
+
+    # ---------------- PROJECT SUMMARY ----------------
+
+    st.markdown("## 📝 Project Summary")
 
     st.write("""
     **Dataset:** Online Retail Dataset
@@ -301,7 +336,8 @@ try:
 
     **Model:** Random Forest Classifier
 
-    **Features:** Recency, Total Orders, Total Quantity, Average Unit Price
+    **Features:** Recency, Total Orders, Total Quantity,
+    Average Unit Price
 
     **Prediction Classes:** Regular Value / High Value
 
