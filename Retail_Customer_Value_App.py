@@ -28,7 +28,7 @@ def load_and_process_data():
 
     df = pd.read_csv(
     DATA_FILE,
-    compression="gzip",
+    compression=None,
     encoding="ISO-8859-1"
 )
 
