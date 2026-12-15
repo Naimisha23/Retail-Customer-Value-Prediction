@@ -76,3 +76,18 @@ Random Forest Classification
 Customer Value Predictions
         ↓
 Snowflake Streamlit App
+
+
+# Retail Customer Value Prediction
+
+<p align="center">
+  <a href="https://retail-customer-value-prediction-syzdlhzlpu68vltwm8usf2.streamlit.app/">
+    <img src="https://img.shields.io/badge/Live%20Demo-Open%20Application-brightgreen?style=for-the-badge&logo=streamlit" alt="Live Demo"/>
+  </a>
+</p>
+
+**Live Application:** https://retail-customer-value-prediction-syzdlhzlpu68vltwm8usf2.streamlit.app/
+
+An end-to-end Machine Learning project built using Python, Streamlit, Random Forest, and the Online Retail Dataset.
+
+The project classifies customers into **Regular Value** and **High Value** customers using a Random Forest Classifier.
