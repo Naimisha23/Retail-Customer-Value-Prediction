@@ -27,9 +27,9 @@ DATA_FILE = "Online_Retail.csv.gz"
 def load_and_process_data():
 
     df = pd.read_csv(
-    DATA_FILE,
-    compression=None,
-    encoding="ISO-8859-1"
+    "Online_Retail.csv.gz",
+    compression="gzip",
+    encoding="utf-8"
 )
 
     df.columns = df.columns.str.strip().str.upper()
