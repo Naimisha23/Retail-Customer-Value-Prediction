@@ -26,7 +26,11 @@ DATA_FILE = "Online_Retail.xlsx"
 @st.cache_data
 def load_and_process_data():
 
-    df = pd.read_excel(DATA_FILE, engine="openpyxl")
+    df = pd.read_csv(
+    "C:\Users\nandi\OneDrive\Online Retail.csv.gz",
+    compression="gzip",
+    encoding="ISO-8859-1"
+)
 
     df.columns = df.columns.str.strip().str.upper()
 
