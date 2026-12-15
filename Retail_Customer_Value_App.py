@@ -26,7 +26,7 @@ DATA_FILE = "Online_Retail.xlsx"
 @st.cache_data
 def load_and_process_data():
 
-    df = pd.read_excel(DATA_FILE)
+    df = pd.read_excel(DATA_FILE, engine="openpyxl")
 
     df.columns = df.columns.str.strip().str.upper()
 
