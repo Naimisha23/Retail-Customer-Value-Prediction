@@ -20,14 +20,14 @@ st.write(
     "using historical Online Retail transaction data."
 )
 
-DATA_FILE = "Online_Retail.xlsx"
+DATA_FILE = "Online_Retail.csv.gz"
 
 
 @st.cache_data
 def load_and_process_data():
 
     df = pd.read_csv(
-    "C:\Users\nandi\OneDrive\Online Retail.csv.gz",
+    DATA_FILE,
     compression="gzip",
     encoding="ISO-8859-1"
 )
